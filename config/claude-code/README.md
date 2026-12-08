@@ -12,10 +12,10 @@ Everything then lives in `settings.json`, so nothing in `~/.claude.json` needs b
 
 ## Files
 
-| File | How it is installed | What it is |
-| --- | --- | --- |
+| File            | How it is installed                 | What it is                                                                     |
+| --------------- | ----------------------------------- | ------------------------------------------------------------------------------ |
 | `settings.json` | Copied to `~/.claude/settings.json` | Permissions, enabled plugins, extra marketplaces, output style, model settings |
-| `rules/` | Symlinked as `~/.claude/rules` | Global instructions, one topic per file |
+| `rules/`        | Symlinked as `~/.claude/rules`      | Global instructions, one topic per file                                        |
 
 User-level rules in `~/.claude/rules/` apply to every project. Rules without `paths` frontmatter load at launch, and user rules load before project rules ([memory](https://code.claude.com/docs/en/memory)).
 
@@ -40,25 +40,26 @@ By default Claude Code reads a project's `AGENTS.md` only when there is no `CLAU
 
 2. Install the tools the plugins run. Taken from each plugin's README and its MCP, LSP or hook config:
 
-   | Tool | Needed by |
-   | --- | --- |
-   | Node.js (`npm`, `npx`) | `typescript-lsp`, `pyright-lsp`, `playwright` (`npx @playwright/mcp`), `astro` (project `node_modules`), `chrome-devtools-mcp` (`npx chrome-devtools-mcp`) |
-   | Chrome, current stable | `chrome-devtools-mcp` |
-   | `go install golang.org/x/tools/gopls@latest` (with `$HOME/go/bin` in `PATH`) | `gopls-lsp` |
-   | `npm install -g typescript-language-server typescript` | `typescript-lsp` |
-   | `npm install -g pyright` | `pyright-lsp` |
-   | .NET 10+ SDK (`dotnet dnx`) | `dotnet` (Roslyn C# language server), `dotnet-msbuild` (binlog MCP) |
-   | `uv` (`uvx`) | `aws-core` (AWS MCP), `deploy-on-aws` (IaC and pricing MCPs) |
-   | Python 3.9+ | `deploy-on-aws`, `security-guidance` |
-   | `pip3 install defusedxml>=0.7.1` | `deploy-on-aws` (diagram validation) |
-   | Dart / Flutter SDK | `dart-and-flutter` (`dart mcp-server`) |
-   | Aspire CLI | `aspire` |
-   | AWS CLI with credentials | `deploy-on-aws` (deployment skills), `aws-core` (authenticated AWS calls) |
+   | Tool                                                                         | Needed by                                                                                                                                                  |
+   | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Node.js (`npm`, `npx`)                                                       | `typescript-lsp`, `pyright-lsp`, `playwright` (`npx @playwright/mcp`), `astro` (project `node_modules`), `chrome-devtools-mcp` (`npx chrome-devtools-mcp`) |
+   | Chrome, current stable                                                       | `chrome-devtools-mcp`                                                                                                                                      |
+   | `go install golang.org/x/tools/gopls@latest` (with `$HOME/go/bin` in `PATH`) | `gopls-lsp`                                                                                                                                                |
+   | `npm install -g typescript-language-server typescript`                       | `typescript-lsp`                                                                                                                                           |
+   | `npm install -g pyright`                                                     | `pyright-lsp`                                                                                                                                              |
+   | .NET 10+ SDK (`dotnet dnx`)                                                  | `dotnet` (Roslyn C# language server), `dotnet-msbuild` (binlog MCP)                                                                                        |
+   | `uv` (`uvx`)                                                                 | `aws-core` (AWS MCP), `deploy-on-aws` (IaC and pricing MCPs)                                                                                               |
+   | Python 3.9+                                                                  | `deploy-on-aws`, `security-guidance`                                                                                                                       |
+   | `pip3 install defusedxml>=0.7.1`                                             | `deploy-on-aws` (diagram validation)                                                                                                                       |
+   | Dart / Flutter SDK                                                           | `dart-and-flutter` (`dart mcp-server`)                                                                                                                     |
+   | Aspire CLI                                                                   | `aspire`                                                                                                                                                   |
+   | Docker or Podman                                                             | `sonarqube` (MCP server runs in a container)                                                                                                               |
+   | AWS CLI with credentials                                                     | `deploy-on-aws` (deployment skills), `aws-core` (authenticated AWS calls)                                                                                  |
 
 3. Plugins that need sign-in or setup:
-
    - `github`: set `GITHUB_PERSONAL_ACCESS_TOKEN` in the shell Claude Code starts from, then start Claude Code from a new terminal. A fine-grained token covers one owner only; use a classic token (`repo`, `read:org`, `read:packages`) to cover more than one account or organization.
    - `context7`: sign in through `/mcp`. Optional: `CONTEXT7_API_KEY` for your own Context7 plan.
+   - `sonarqube`: run `/sonarqube:sonar-integrate`. It installs `sonarqube-cli`, runs `sonar auth login` (token goes to the system keychain), then `sonar integrate claude`, which adds the SonarQube MCP server and secrets-scanning hooks to the Claude Code config. Do not copy those hooks into this backup; `sonar integrate claude` recreates them.
    - `aspire`: the Aspire MCP server is opt-in per repository with `aspire agent init --mcp`.
 
 4. Sign in with the claude.ai account. Connectors added at claude.ai stay out of Claude Code because of `disableClaudeAiConnectors` ([MCP](https://code.claude.com/docs/en/mcp)).
