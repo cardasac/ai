@@ -21,7 +21,7 @@ User-level rules in `~/.claude/rules/` apply to every project. Rules without `pa
 
 `rules/` is a symlink, so rule edits land in this repo directly. Rules directories support symlinks, but Cowork sessions skip a symlinked `~/.claude/rules/` that points outside the working directory ([memory](https://code.claude.com/docs/en/memory)).
 
-`settings.json` is a copy, not a symlink. Claude Code writes to `~/.claude/settings.json` itself, for example from `/config`, `/model` and `/memory` ([settings](https://code.claude.com/docs/en/settings)), and the local file holds hooks and an env value that stay out of this repo (see [Not backed up](#not-backed-up)). After changing settings locally, copy the changes here by hand.
+`settings.json` is a copy, not a symlink. Claude Code writes to `~/.claude/settings.json` itself, for example from `/config`, `/model` and `/memory` ([settings](https://code.claude.com/docs/en/settings)), and the local file holds an env value that stays out of this repo (see [Not backed up](#not-backed-up)). After changing settings locally, copy the changes here by hand.
 
 By default Claude Code reads a project's `AGENTS.md` only when there is no `CLAUDE.md` in the working directory or above it ([memory](https://code.claude.com/docs/en/memory)). The backed up `settings.json` sets `pluginConfigs."cc-plugin-agents-md@builtin".options.instructionFiles` to `claude-md-and-agents-md` (the **Project instructions** option in `/config`), so it reads both. This key is only read from user or managed settings, not project settings.
 
@@ -53,14 +53,12 @@ By default Claude Code reads a project's `AGENTS.md` only when there is no `CLAU
    | `pip3 install defusedxml>=0.7.1` | `deploy-on-aws` (diagram validation) |
    | Dart / Flutter SDK | `dart-and-flutter` (`dart mcp-server`) |
    | Aspire CLI | `aspire` |
-   | Docker or Podman | `sonarqube` (MCP server runs in a container) |
    | AWS CLI with credentials | `deploy-on-aws` (deployment skills), `aws-core` (authenticated AWS calls) |
 
 3. Plugins that need sign-in or setup:
 
    - `github`: set `GITHUB_PERSONAL_ACCESS_TOKEN` in the shell Claude Code starts from, then start Claude Code from a new terminal. A fine-grained token covers one owner only; use a classic token (`repo`, `read:org`, `read:packages`) to cover more than one account or organization.
    - `context7`: sign in through `/mcp`. Optional: `CONTEXT7_API_KEY` for your own Context7 plan.
-   - `sonarqube`: run `/sonarqube:sonar-integrate`. It installs `sonarqube-cli`, runs `sonar auth login` (token goes to the system keychain), then `sonar integrate claude`, which adds the SonarQube MCP server and secrets-scanning hooks to the Claude Code config. Do not copy those hooks into this backup; `sonar integrate claude` recreates them.
    - `aspire`: the Aspire MCP server is opt-in per repository with `aspire agent init --mcp`.
 
 4. Sign in with the claude.ai account. Connectors added at claude.ai stay out of Claude Code because of `disableClaudeAiConnectors` ([MCP](https://code.claude.com/docs/en/mcp)).
